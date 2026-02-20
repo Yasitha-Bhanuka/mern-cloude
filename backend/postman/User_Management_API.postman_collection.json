@@ -1,0 +1,829 @@
+{
+  "info": {
+    "name": "Cloude MERN User Management API",
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "description": "Complete CRUD API test suite for the User Management System.\n\nIncludes positive and negative test cases with automated assertions.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "testEmail",
+      "value": "john.doe@example.com",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "✅ Positive Tests",
+      "item": [
+        {
+          "name": "Create User",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Generate a unique email to avoid duplicate conflicts on re-runs",
+                  "const timestamp = Date.now();",
+                  "const uniqueEmail = `testuser_${timestamp}@example.com`;",
+                  "pm.collectionVariables.set('testEmail', uniqueEmail);",
+                  "console.log('Generated test email:', uniqueEmail);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// --- Status Code ---",
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "// --- Response Structure ---",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Response has success = true', function () {",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test('Response contains _id', function () {",
+                  "    pm.expect(jsonData.data).to.have.property('_id');",
+                  "});",
+                  "",
+                  "pm.test('Response contains message', function () {",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});",
+                  "",
+                  "// --- Field Validation ---",
+                  "pm.test('Email matches expected format', function () {",
+                  "    const emailRegex = /^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,3}$/;",
+                  "    pm.expect(jsonData.data.email).to.match(emailRegex);",
+                  "});",
+                  "",
+                  "pm.test('Full name is a non-empty string', function () {",
+                  "    pm.expect(jsonData.data.fullname).to.be.a('string').and.not.empty;",
+                  "});",
+                  "",
+                  "pm.test('Age is a number', function () {",
+                  "    pm.expect(jsonData.data.age).to.be.a('number');",
+                  "});",
+                  "",
+                  "// --- Save userId for subsequent requests ---",
+                  "if (jsonData.data && jsonData.data._id) {",
+                  "    pm.collectionVariables.set('userId', jsonData.data._id);",
+                  "    console.log('Saved userId:', jsonData.data._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullname\": \"John\",\n  \"lastname\": \"Doe\",\n  \"age\": 28,\n  \"email\": \"{{testEmail}}\",\n  \"phone\": \"+1-234-567-8900\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            },
+            "description": "Creates a new user and stores the returned _id in {{userId}}."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Response has success = true', function () {",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test('Response data is an array', function () {",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test('Response contains count field', function () {",
+                  "    pm.expect(jsonData).to.have.property('count');",
+                  "    pm.expect(jsonData.count).to.be.a('number');",
+                  "});",
+                  "",
+                  "pm.test('Each user has _id and email', function () {",
+                  "    if (jsonData.data.length > 0) {",
+                  "        jsonData.data.forEach(function (user) {",
+                  "            pm.expect(user).to.have.property('_id');",
+                  "            pm.expect(user).to.have.property('email');",
+                  "        });",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            },
+            "description": "Retrieves all users sorted by creation date (newest first)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get User By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Response has success = true', function () {",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test('Response contains _id', function () {",
+                  "    pm.expect(jsonData.data).to.have.property('_id');",
+                  "});",
+                  "",
+                  "pm.test('_id matches requested userId', function () {",
+                  "    pm.expect(jsonData.data._id).to.eql(pm.collectionVariables.get('userId'));",
+                  "});",
+                  "",
+                  "pm.test('Email matches expected format', function () {",
+                  "    const emailRegex = /^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,3}$/;",
+                  "    pm.expect(jsonData.data.email).to.match(emailRegex);",
+                  "});",
+                  "",
+                  "pm.test('Response has all required fields', function () {",
+                  "    pm.expect(jsonData.data).to.have.property('fullname');",
+                  "    pm.expect(jsonData.data).to.have.property('lastname');",
+                  "    pm.expect(jsonData.data).to.have.property('age');",
+                  "    pm.expect(jsonData.data).to.have.property('phone');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
+            },
+            "description": "Retrieves a single user by the stored {{userId}}."
+          },
+          "response": []
+        },
+        {
+          "name": "Update User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Response has success = true', function () {",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test('Response contains _id', function () {",
+                  "    pm.expect(jsonData.data).to.have.property('_id');",
+                  "});",
+                  "",
+                  "pm.test('Response contains message', function () {",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});",
+                  "",
+                  "pm.test('Updated fullname matches sent value', function () {",
+                  "    pm.expect(jsonData.data.fullname).to.eql('Jonathan');",
+                  "});",
+                  "",
+                  "pm.test('Updated age matches sent value', function () {",
+                  "    pm.expect(jsonData.data.age).to.eql(30);",
+                  "});",
+                  "",
+                  "pm.test('Email matches expected format', function () {",
+                  "    const emailRegex = /^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,3}$/;",
+                  "    pm.expect(jsonData.data.email).to.match(emailRegex);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullname\": \"Jonathan\",\n  \"lastname\": \"Doe\",\n  \"age\": 30,\n  \"email\": \"{{testEmail}}\",\n  \"phone\": \"+1-234-567-9999\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
+            },
+            "description": "Updates the user created in the first request."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Response has success = true', function () {",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test('Response contains message', function () {",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});",
+                  "",
+                  "pm.test('Deleted user _id matches requested userId', function () {",
+                  "    pm.expect(jsonData.data._id).to.eql(pm.collectionVariables.get('userId'));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
+            },
+            "description": "Deletes the user and verifies the response."
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Deletion (GET deleted user)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Response has success = false', function () {",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "});",
+                  "",
+                  "pm.test('Error response contains message field', function () {",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
+            },
+            "description": "Attempts to GET the deleted user — expects 404."
+          },
+          "response": []
+        }
+      ],
+      "description": "Happy-path CRUD operations. Run in order: Create → Get All → Get By ID → Update → Delete → Verify Deletion."
+    },
+    {
+      "name": "❌ Negative Tests",
+      "item": [
+        {
+          "name": "Invalid Email Format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 422 Unprocessable Entity', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Response has success = false', function () {",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "});",
+                  "",
+                  "pm.test('Error response contains message field', function () {",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});",
+                  "",
+                  "pm.test('Errors array includes email validation error', function () {",
+                  "    pm.expect(jsonData.errors).to.be.an('array');",
+                  "    const emailError = jsonData.errors.find(e => e.field === 'email');",
+                  "    pm.expect(emailError).to.not.be.undefined;",
+                  "    pm.expect(emailError.message).to.be.a('string');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullname\": \"Bad\",\n  \"lastname\": \"Email\",\n  \"age\": 25,\n  \"email\": \"not-a-valid-email\",\n  \"phone\": \"+1-234-567-8900\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            },
+            "description": "Sends an invalid email format — expects 422 with validation errors."
+          },
+          "response": []
+        },
+        {
+          "name": "Missing Required Fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 422 Unprocessable Entity', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Response has success = false', function () {",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "});",
+                  "",
+                  "pm.test('Error response contains message field', function () {",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData.message).to.include('Validation failed');",
+                  "});",
+                  "",
+                  "pm.test('Errors array is non-empty', function () {",
+                  "    pm.expect(jsonData.errors).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test('Multiple required fields are flagged', function () {",
+                  "    const fields = jsonData.errors.map(e => e.field);",
+                  "    pm.expect(fields).to.include('fullname');",
+                  "    pm.expect(fields).to.include('email');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"age\": 25\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            },
+            "description": "Sends only `age` — all other required fields are missing."
+          },
+          "response": []
+        },
+        {
+          "name": "Duplicate Email (Setup - Create First User)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const dupEmail = `duplicate_${Date.now()}@example.com`;",
+                  "pm.collectionVariables.set('dupTestEmail', dupEmail);",
+                  "console.log('Duplicate test email:', dupEmail);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "// Save _id for cleanup",
+                  "if (jsonData.data && jsonData.data._id) {",
+                  "    pm.collectionVariables.set('dupUserId', jsonData.data._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullname\": \"Duplicate\",\n  \"lastname\": \"Test\",\n  \"age\": 30,\n  \"email\": \"{{dupTestEmail}}\",\n  \"phone\": \"+1-111-222-3333\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            },
+            "description": "Creates the first user for the duplicate email test."
+          },
+          "response": []
+        },
+        {
+          "name": "Duplicate Email (Attempt Re-create)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 409 Conflict', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Response has success = false', function () {",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "});",
+                  "",
+                  "pm.test('Error response contains message field', function () {",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});",
+                  "",
+                  "pm.test('Message indicates duplicate email', function () {",
+                  "    pm.expect(jsonData.message.toLowerCase()).to.include('already');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullname\": \"Duplicate\",\n  \"lastname\": \"Again\",\n  \"age\": 25,\n  \"email\": \"{{dupTestEmail}}\",\n  \"phone\": \"+1-444-555-6666\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            },
+            "description": "Sends the same email as the previous request — expects 409 Conflict."
+          },
+          "response": []
+        },
+        {
+          "name": "Duplicate Email (Cleanup)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Clean up collection variable",
+                  "pm.collectionVariables.unset('dupTestEmail');",
+                  "pm.collectionVariables.unset('dupUserId');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{dupUserId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{dupUserId}}"]
+            },
+            "description": "Deletes the user created for the duplicate test."
+          },
+          "response": []
+        },
+        {
+          "name": "Invalid ID Format (GET)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 422 Unprocessable Entity', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Response has success = false', function () {",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "});",
+                  "",
+                  "pm.test('Error response contains message field', function () {",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});",
+                  "",
+                  "pm.test('Errors mention invalid ID', function () {",
+                  "    pm.expect(jsonData.errors).to.be.an('array');",
+                  "    const idError = jsonData.errors.find(e => e.field === 'id');",
+                  "    pm.expect(idError).to.not.be.undefined;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/invalid-id-format-123",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "invalid-id-format-123"]
+            },
+            "description": "Sends a malformed ObjectId — expects 422 with ID validation error."
+          },
+          "response": []
+        },
+        {
+          "name": "Invalid ID Format (PUT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 422 Unprocessable Entity', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Response has success = false', function () {",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "});",
+                  "",
+                  "pm.test('Error response contains message field', function () {",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullname\": \"Ghost\",\n  \"lastname\": \"User\",\n  \"age\": 99,\n  \"email\": \"ghost@example.com\",\n  \"phone\": \"+1-000-000-0000\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/not-a-valid-objectid",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "not-a-valid-objectid"]
+            },
+            "description": "Attempts to update with a malformed ObjectId — expects 422."
+          },
+          "response": []
+        },
+        {
+          "name": "Invalid ID Format (DELETE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 422 Unprocessable Entity', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Response has success = false', function () {",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "});",
+                  "",
+                  "pm.test('Error response contains message field', function () {",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/xyz-bad-id",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "xyz-bad-id"]
+            },
+            "description": "Attempts to delete with a malformed ObjectId — expects 422."
+          },
+          "response": []
+        },
+        {
+          "name": "Non-Existent User (valid ObjectId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Response has success = false', function () {",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "});",
+                  "",
+                  "pm.test('Error response contains message field', function () {",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData.message.toLowerCase()).to.include('not found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/64a1b2c3d4e5f67890abcdef",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "64a1b2c3d4e5f67890abcdef"]
+            },
+            "description": "Sends a valid-format ObjectId that does not exist — expects 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Empty Request Body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 422 Unprocessable Entity', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Response has success = false', function () {",
+                  "    pm.expect(jsonData.success).to.eql(false);",
+                  "});",
+                  "",
+                  "pm.test('Error response contains message field', function () {",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "});",
+                  "",
+                  "pm.test('Multiple validation errors returned', function () {",
+                  "    pm.expect(jsonData.errors).to.be.an('array');",
+                  "    pm.expect(jsonData.errors.length).to.be.greaterThan(3);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            },
+            "description": "Sends a completely empty body — expects 422 with all required fields flagged."
+          },
+          "response": []
+        }
+      ],
+      "description": "Negative test cases covering invalid email, missing fields, duplicate email, invalid ObjectId, non-existent user, and empty body."
+    }
+  ]
+}
