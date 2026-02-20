@@ -95,11 +95,11 @@ mern-cloude/
 ┌─────────────────────────────────────────────────────────────────┐
 │                        CLIENT (Browser)                         │
 │                                                                 │
-│  ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌─────────────┐  │
-│  │ App.jsx  │──▶│ UserForm │   │UserTable │   │react-toastify│  │
-│  │ (State)  │   │(Create/  │   │(List/    │   │(Notifications│  │
-│  │          │◀──│ Edit)    │   │ Delete)  │   │             )│  │
-│  └────┬─────┘   └──────────┘   └──────────┘   └─────────────┘  │
+│  ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌──────────────┐  │
+│  │ App.jsx  │──>│ UserForm │   │UserTable │   │react-toastify│  │
+│  │ (State)  │   │(Create/  │   │(List/    │   │(Notification)│  │
+│  │          │<──│ Edit)    │   │ Delete)  │   │              │  │
+│  └────┬─────┘   └──────────┘   └──────────┘   └──────────────┘  │
 │       │                                                         │
 │  ┌────▼──────────────────────────────────────┐                  │
 │  │  userApi.js (Axios — baseURL: /api)       │                  │
@@ -110,7 +110,7 @@ mern-cloude/
         │ HTTP (JSON)
         ▼
 ┌───────────────────────────────────────────────────────────────┐
-│                    SERVER (Express.js :5000)                   │
+│                    SERVER (Express.js :5000)                  │
 │                                                               │
 │  ┌──────────────── Middleware Pipeline ─────────────────────┐ │
 │  │                                                          │ │
@@ -126,19 +126,19 @@ mern-cloude/
 │  ┌─────────────────────────────────────────────┐              │
 │  │  Routes: /api/users                         │              │
 │  │  ├── idParamValidation (isMongoId)          │              │
-│  │  ├── userValidationRules (trim/escape/regex) │              │
+│  │  ├── userValidationRules (trim/escape/regex)│              │
 │  │  └── validate (422 on failure)              │              │
 │  └──────────────┬──────────────────────────────┘              │
 │                 ▼                                             │
 │  ┌──────────────────────────────┐   ┌──────────────────────┐  │
-│  │  userController.js           │──▶│  User.js (Mongoose)  │  │
+│  │  userController.js           │──>│  User.js (Mongoose)  │  │
 │  │  ├── Mass-assignment guard   │   │  ├── unique email    │  │
 │  │  ├── .lean() for GETs        │   │  ├── schema rules    │  │
 │  │  └── next(error) delegation  │   │  └── toJSON transform│  │
 │  └──────────────────────────────┘   └──────────┬───────────┘  │
 │                                                │              │
 │  ┌──────────────────────────────┐              │              │
-│  │  errorHandler.js (centralized)│◀─── errors ─┘              │
+│  │ errorHandler.js (centralized)│<─────────  errors           │
 │  │  ├── CastError   → 400       │                             │
 │  │  ├── 11000       → 409       │                             │
 │  │  ├── Validation  → 400       │                             │
