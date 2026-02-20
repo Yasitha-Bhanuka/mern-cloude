@@ -91,6 +91,52 @@ mern-cloude/
 
 ## 2. Architecture Diagram
 
+### 2.1 High-Level Overview
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│                          USER (Browser)                              │
+│                                                                      │
+│   React 19  +  Vite  +  Axios  +  react-toastify                    │
+│   (SPA — Single Page Application)                                    │
+└────────────────────────────┬─────────────────────────────────────────┘
+                             │
+                             │  HTTP / JSON  (Port 5173 --> 5000)
+                             │
+                             ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│                     API SERVER (Express.js)                          │
+│                                                                      │
+│   ┌────────────┐   ┌──────────────┐   ┌──────────────┐              │
+│   │  Security  │──>│  Validation  │──>│  Controller  │              │
+│   │  Middleware │   │  Middleware   │   │  (CRUD)      │              │
+│   │            │   │              │   │              │              │
+│   │  • Helmet  │   │ • Sanitise   │   │ • Create     │              │
+│   │  • CORS    │   │ • Validate   │   │ • Read       │              │
+│   │  • Rate    │   │ • Escape     │   │ • Update     │              │
+│   │    Limit   │   │ • Normalize  │   │ • Delete     │              │
+│   └────────────┘   └──────────────┘   └──────┬───────┘              │
+│                                              │                      │
+│                         Error Handler <── errors                     │
+│                         (Centralized)                                │
+└──────────────────────────────┬───────────────────────────────────────┘
+                               │
+                               │  Mongoose ODM
+                               │
+                               ▼
+                  ┌──────────────────────────┐
+                  │     MongoDB Atlas         │
+                  │                          │
+                  │   Collection: users      │
+                  │   Index: email (unique)   │
+                  └──────────────────────────┘
+```
+
+> **Three-Tier Architecture:**
+> **Presentation** (React SPA) → **Application** (Express API + Middleware) → **Data** (MongoDB Atlas)
+
+### 2.2 Detailed Component Diagram
+
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                        CLIENT (Browser)                         │
